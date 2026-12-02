@@ -19,9 +19,14 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_RUNNER_LABEL || fromJSON('["self-hosted","nebos-spot"]') }}
     steps:
       - uses: actions/checkout@v4
+      # actions/setup-python has no Debian 12 builds; NebOS runners are Debian 12.
       - uses: actions/setup-python@v5
+        if: ${{ !startsWith(runner.name, 'nebos-ci-runner') }}
         with:
           python-version: "3.12"
+      - name: Install Python on the NebOS runner
+        if: ${{ startsWith(runner.name, 'nebos-ci-runner') }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3 python3-venv python3-pip
       - name: Validate JSON
         run: |
           python -m json.tool .agents/plugins/marketplace.json >/dev/null
@@ -31,5 +36,5 @@ jobs:
       - name: Check shell scripts
         run: sh -n plugins/claude-mem-codex/scripts/*.sh
       - name: Run tests
-        run: python -m unittest discover -s tests -v
+        run: python3 -m unittest discover -s tests -v
 
