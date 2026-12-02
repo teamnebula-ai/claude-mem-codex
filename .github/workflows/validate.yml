@@ -26,7 +26,9 @@ jobs:
           python-version: "3.12"
       - name: Install Python on the NebOS runner
         if: ${{ startsWith(runner.name, 'nebos-ci-runner') }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3 python3-venv python3-pip
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3 python3-venv python3-pip
+          sudo ln -sfn "$(command -v python3)" /usr/local/bin/python
       - name: Validate JSON
         run: |
           python -m json.tool .agents/plugins/marketplace.json >/dev/null
