@@ -20,7 +20,7 @@ permissions:
 jobs:
   linear-ticket:
     name: linear-ticket / Linear ticket
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || fromJSON('["self-hosted","nebos-spot"]') }}
     timeout-minutes: 3
     steps:
       - name: Check the pull request for a Linear ticket
