@@ -39,4 +39,11 @@ jobs:
         run: sh -n plugins/claude-mem-codex/scripts/*.sh
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
+      # A virtualenv, because Debian 12 refuses a system-wide pip install.
+      - name: Install Cursor memory service dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cursor-memory"
+          "$RUNNER_TEMP/cursor-memory/bin/pip" install -r cursor-memory/requirements.txt
+      - name: Test Cursor memory publication and isolation
+        run: '"$RUNNER_TEMP/cursor-memory/bin/python" -m unittest discover -s cursor-memory -v'
 
